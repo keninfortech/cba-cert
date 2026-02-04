@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KNCCI Certificate Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Client-side libraries -->
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="container">
+    <h1>KNCCI Certificate Generator</h1>
+    <p class="muted">Runs fully in-browser (GitHub Pages). Generates PDFs and downloads a ZIP grouped by County.</p>
+  </header>
+
+  <main class="container grid">
+    <section class="card">
+      <h2>Template</h2>
+      <div class="row">
+        <label class="label">Use default template (repo)</label>
+        <button id="btnLoadDefault" class="btn">Load assets/template.pdf</button>
+      </div>
+
+      <div class="row">
+        <label class="label">Or upload a template PDF</label>
+        <input id="templateFile" type="file" accept="application/pdf" />
+      </div>
+
+      <div class="row">
+        <div class="status" id="templateStatus">No template loaded.</div>
+      </div>
+
+      <hr />
+
+      <h2>Serial & Layout</h2>
+      <div class="row two">
+        <div>
+          <label class="label" for="serialPrefix">Serial prefix</label>
+          <input id="serialPrefix" type="text" value="CBA" />
+        </div>
+        <div>
+          <label class="label" for="startSerial">Start serial number</label>
+          <input id="startSerial" type="number" value="811" min="0" />
+        </div>
+      </div>
+
+      <div class="row two">
+        <div>
+          <label class="label" for="serialDigits">Serial digits (padding)</label>
+          <input id="serialDigits" type="number" value="4" min="1" max="10" />
+        </div>
+        <div>
+          <label class="label" for="zipNamePrefix">ZIP name prefix</label>
+          <input id="zipNamePrefix" type="text" value="KNCCI_Certificates" />
+        </div>
+      </div>
+
+      <details>
+        <summary>Advanced positioning (matches your Python coordinates)</summary>
+        <div class="row two">
+          <div>
+            <label class="label" for="serialX">Serial X</label>
+            <input id="serialX" type="number" value="678" />
+          </div>
+          <div>
+            <label class="label" for="serialY">Serial Y</label>
+            <input id="serialY" type="number" value="558" />
+          </div>
+        </div>
+
+        <div class="row two">
+          <div>
+            <label class="label" for="nameX">Name center X</label>
+            <input id="nameX" type="number" value="421" />
+          </div>
+          <div>
+            <label class="label" for="nameY">Name Y</label>
+            <input id="nameY" type="number" value="340" />
+          </div>
+        </div>
+
+        <div class="row two">
+          <div>
+            <label class="label" for="nameSize">Name font size</label>
+            <input id="nameSize" type="number" value="20" />
+          </div>
+          <div>
+            <label class="label" for="serialSize">Serial font size</label>
+            <input id="serialSize" type="number" value="14" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Add Participant</h2>
+
+      <div class="row">
+        <label class="label" for="pName">Participant Name</label>
+        <input id="pName" type="text" placeholder="e.g., Jane Wanjiku" />
+      </div>
+
+      <div class="row two">
+        <div>
+          <label class="label" for="pId">National ID (dedupe key)</label>
+          <input id="pId" type="text" placeholder="e.g., 12345678" />
+        </div>
+        <div>
+          <label class="label" for="pCounty">County / Business Location</label>
+          <input id="pCounty" type="text" placeholder="e.g., Nakuru" />
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="label" for="pCourses">Course(s)</label>
+        <input id="pCourses" type="text" placeholder="e.g., Digital Marketing, E-commerce" />
+        <div class="hint muted">Saved for management and export. Not printed on the PDF by default.</div>
+      </div>
+
+      <div class="row">
+        <label class="label" for="pDate">Training Date(s)</label>
+        <input id="pDate" type="text" placeholder="e.g., 11 Jul 2024" />
+        <div class="hint muted">Saved for management and export. Not printed on the PDF by default.</div>
+      </div>
+
+      <div class="row actions">
+        <button id="btnAdd" class="btn primary">Add to List</button>
+        <button id="btnClear" class="btn">Clear Form</button>
+      </div>
+
+      <hr />
+
+      <div class="row actions">
+        <button id="btnGenerateZip" class="btn success">Generate ZIP (All)</button>
+        <button id="btnExportCsv" class="btn">Export CSV (List)</button>
+        <button id="btnResetList" class="btn danger">Reset List</button>
+      </div>
+
+      <div class="status" id="genStatus">Ready.</div>
+    </section>
+
+    <section class="card span2">
+      <h2>Participants Queue</h2>
+      <div class="tableWrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Serial (preview)</th>
+              <th>Name</th>
+              <th>National ID</th>
+              <th>County</th>
+              <th>Courses</th>
+              <th>Dates</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted small">Output ZIP is grouped into county folders. Duplicate National IDs are blocked.</p>
+      <p class="muted small"><strong>Note:</strong> GitHub Pages cannot save PDFs directly to your PC folders. This app downloads a ZIP; you choose where to save it.</p>
+    </section>
+  </main>
+
+  <footer class="container muted small">
+    Built for KNCCI workflow • Runs fully in-browser • Deployable on GitHub Pages
+  </footer>
+</body>
+</html>
